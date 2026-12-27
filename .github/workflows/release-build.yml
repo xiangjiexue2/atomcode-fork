@@ -43,43 +43,6 @@ jobs:
           path: webui/dist
           retention-days: 1
 
-  # ── macOS universal ──
-  build-macos:
-    needs: build-webui
-    runs-on: macos-latest
-    strategy:
-      matrix:
-        target: [aarch64-apple-darwin, x86_64-apple-darwin]
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: webui-dist
-          path: webui/dist
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-
-      - name: Build
-        run: cargo build --release --target ${{ matrix.target }} -p atomcode
-
-      - name: Prepare artifact
-        run: |
-          TAG=${GITHUB_REF#refs/tags/}
-          ARCH=$(echo "${{ matrix.target }}" | grep -q aarch64 && echo arm64 || echo x64)
-          mkdir -p dist
-          cp target/${{ matrix.target }}/release/atomcode dist/atomcode-${TAG:-dev}-macos-${ARCH}
-          chmod +x dist/*
-          strip dist/* 2>/dev/null || true
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: atomcode-macos-${{ matrix.target }}
-          path: dist/
-          retention-days: 30
-
   # ── Linux static (musl) ──
   build-linux:
     needs: build-webui
@@ -166,7 +129,7 @@ jobs:
 
   # ── Aggregate: collect all artifacts into one release ──
   release:
-    needs: [build-macos, build-linux, build-windows]
+    needs: [build-linux, build-windows]
     runs-on: ubuntu-latest
     if: always()
     steps:
