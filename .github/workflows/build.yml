@@ -23,13 +23,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Add hosts
-        run: |
-          echo "159.138.147.37 api.atomgit.com" | sudo tee -a /etc/hosts
-          echo "159.138.147.37 file.atomgit.com" | sudo tee -a /etc/hosts
-          echo "159.138.147.37 api.gitcode.com" | sudo tee -a /etc/hosts
-          echo "159.138.147.37 file.gitcode.com" | sudo tee -a /etc/hosts
-
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
@@ -66,6 +59,9 @@ jobs:
       - name: Prepare binaries
         run: |
           TAG_NAME=${GITHUB_REF#refs/tags/}
+          # 非 tag 触发（workflow_dispatch）时回退为 dev-<sha>，避免文件名混入
+          # 带斜杠的 ref 导致 cp 失败
+          [ "$GITHUB_REF" = "$TAG_NAME" ] && TAG_NAME="dev-$(git rev-parse --short HEAD)"
 
           mkdir -p dist
 
@@ -101,29 +97,13 @@ jobs:
       # - name: Install Python deps
       #   run: pip install requests
 
-      # 🔟 上传 ARM64
-      - name: Upload ARM64
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          TAG_NAME=${GITHUB_REF#refs/tags/}
-
-          python3 .github/workflows/create_tag_release.py \
-            --tag-name=${TAG_NAME} \
-            --file-name=atomcode-${TAG_NAME}-darwin-arm64 \
-            --file-path=dist/atomcode-${TAG_NAME}-darwin-arm64 \
-            --access-token=${{ secrets.ACCESS_TOKEN }}
-
-      # 1️⃣1️⃣ 上传 x86_64
-      - name: Upload x86_64
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          TAG_NAME=${GITHUB_REF#refs/tags/}
-
-          python3 .github/workflows/create_tag_release.py \
-            --tag-name=${TAG_NAME} \
-            --file-name=atomcode-${TAG_NAME}-darwin-x64 \
-            --file-path=dist/atomcode-${TAG_NAME}-darwin-x64 \
-            --access-token=${{ secrets.ACCESS_TOKEN }}
+      # 🔟 上传全部平台二进制为 workflow artifact（GitHub 内置 GITHUB_TOKEN，
+      #    无需配置任何 secret；运行完成后在 Run 页面底部 Artifacts 下载）
+      - name: Upload binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: atomcode-darwin
+          path: dist/
 
   build-linux:
     runs-on: ubuntu-latest
@@ -132,13 +112,6 @@ jobs:
       # 1️⃣ 拉代码
       - name: Checkout
         uses: actions/checkout@v7
-
-      - name: Add hosts
-        run: |
-          echo "159.138.147.37 api.atomgit.com" | sudo tee -a /etc/hosts
-          echo "159.138.147.37 file.atomgit.com" | sudo tee -a /etc/hosts
-          echo "159.138.147.37 api.gitcode.com" | sudo tee -a /etc/hosts
-          echo "159.138.147.37 file.gitcode.com" | sudo tee -a /etc/hosts
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -158,20 +131,17 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      # 3️⃣ 安装 musl 交叉编译工具链
-      - name: Install cross-compilation tools
+      # 3️⃣ 安装 musl 工具链（仅 x86_64 静态链接所需；aarch64 交叉编译器下载已随
+      # aarch64-linux 构建一并取消，不再依赖外部站点 musl.cc）
+      - name: Install musl tools
         run: |
           sudo apt-get update
           sudo apt-get install -y musl-tools
-          # 下载 aarch64 musl 交叉编译器
-          curl -fsSL https://musl.cc/aarch64-linux-musl-cross.tgz | sudo tar xz -C /opt
-          echo "/opt/aarch64-linux-musl-cross/bin" >> $GITHUB_PATH
 
-      # 4️⃣ 添加 Linux 双架构 musl target
+      # 4️⃣ 添加 Linux musl target
       - name: Add Linux targets
         run: |
           rustup target add x86_64-unknown-linux-musl
-          rustup target add aarch64-unknown-linux-musl
 
       # 5️⃣ 编译 x86_64（静态链接 musl）
       - name: Build x86_64
@@ -179,32 +149,28 @@ jobs:
         env:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
 
-      # 6️⃣ 编译 ARM64（静态链接 musl）
-      - name: Build ARM64
-        run: cargo build --release --target aarch64-unknown-linux-musl
-        env:
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-musl-gcc
-
-      # 7️⃣ 生成带版本号的二进制
+      # 6️⃣ 生成带版本号的二进制
       - name: Prepare binaries
         run: |
           TAG_NAME=${GITHUB_REF#refs/tags/}
+          # 非 tag 触发（workflow_dispatch）时回退为 dev-<sha>，避免文件名混入
+          # 带斜杠的 ref 导致 cp 失败
+          [ "$GITHUB_REF" = "$TAG_NAME" ] && TAG_NAME="dev-$(git rev-parse --short HEAD)"
 
           mkdir -p dist
 
           cp target/x86_64-unknown-linux-musl/release/atomcode dist/atomcode-${TAG_NAME}-linux-x64
-          cp target/aarch64-unknown-linux-musl/release/atomcode dist/atomcode-${TAG_NAME}-linux-arm64
 
           chmod +x dist/*
 
-      # 8️⃣ 减小体积
+      # 7️⃣ 减小体积
       - name: Strip binaries
         run: |
           TAG_NAME=${GITHUB_REF#refs/tags/}
+          [ "$GITHUB_REF" = "$TAG_NAME" ] && TAG_NAME="dev-$(git rev-parse --short HEAD)"
           strip dist/atomcode-${TAG_NAME}-linux-x64 || true
-          aarch64-linux-musl-strip dist/atomcode-${TAG_NAME}-linux-arm64 || true
 
-      # 9️⃣ 安装 Python
+      # 8️⃣ 安装 Python
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
@@ -222,29 +188,13 @@ jobs:
           name: package-size-${{ runner.os }}
           path: dist/package-size.json
 
-      # 🔟 上传 x86_64
-      - name: Upload x86_64
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          TAG_NAME=${GITHUB_REF#refs/tags/}
-
-          python3 .github/workflows/create_tag_release.py \
-            --tag-name=${TAG_NAME} \
-            --file-name=atomcode-${TAG_NAME}-linux-x64 \
-            --file-path=dist/atomcode-${TAG_NAME}-linux-x64 \
-            --access-token=${{ secrets.ACCESS_TOKEN }}
-
-      # 1️⃣1️⃣ 上传 ARM64
-      - name: Upload ARM64
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          TAG_NAME=${GITHUB_REF#refs/tags/}
-
-          python3 .github/workflows/create_tag_release.py \
-            --tag-name=${TAG_NAME} \
-            --file-name=atomcode-${TAG_NAME}-linux-arm64 \
-            --file-path=dist/atomcode-${TAG_NAME}-linux-arm64 \
-            --access-token=${{ secrets.ACCESS_TOKEN }}
+      # 9️⃣ 上传全部平台二进制为 workflow artifact（GitHub 内置 GITHUB_TOKEN，
+      #    无需配置任何 secret；运行完成后在 Run 页面底部 Artifacts 下载）
+      - name: Upload binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: atomcode-linux-x64
+          path: dist/
 
   build-windows:
     runs-on: windows-latest
@@ -253,13 +203,6 @@ jobs:
       # 1️⃣ 拉代码
       - name: Checkout
         uses: actions/checkout@v7
-
-      - name: Add hosts
-        run: |
-          Add-Content -Path C:\Windows\System32\drivers\etc\hosts -Value "159.138.147.37 api.atomgit.com"
-          Add-Content -Path C:\Windows\System32\drivers\etc\hosts -Value "159.138.147.37 file.atomgit.com"
-          Add-Content -Path C:\Windows\System32\drivers\etc\hosts -Value "159.138.147.37 api.gitcode.com"
-          Add-Content -Path C:\Windows\System32\drivers\etc\hosts -Value "159.138.147.37 file.gitcode.com"
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -300,6 +243,9 @@ jobs:
         shell: bash
         run: |
           TAG_NAME=${GITHUB_REF#refs/tags/}
+          # 非 tag 触发（workflow_dispatch）时回退为 dev-<sha>，避免文件名混入
+          # 带斜杠的 ref 导致 cp 失败
+          [ "$GITHUB_REF" = "$TAG_NAME" ] && TAG_NAME="dev-$(git rev-parse --short HEAD)"
 
           mkdir -p dist
 
@@ -324,28 +270,10 @@ jobs:
           name: package-size-${{ runner.os }}
           path: dist/package-size.json
 
-      # 8️⃣ 上传 ARM64
-      - name: Upload ARM64
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: bash
-        run: |
-          TAG_NAME=${GITHUB_REF#refs/tags/}
-
-          python3 .github/workflows/create_tag_release.py \
-            --tag-name=${TAG_NAME} \
-            --file-name=atomcode-${TAG_NAME}-windows-arm64.exe \
-            --file-path=dist/atomcode-${TAG_NAME}-windows-arm64.exe \
-            --access-token=${{ secrets.ACCESS_TOKEN }}
-
-      # 9️⃣ 上传 x86_64
-      - name: Upload x86_64
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: bash
-        run: |
-          TAG_NAME=${GITHUB_REF#refs/tags/}
-
-          python3 .github/workflows/create_tag_release.py \
-            --tag-name=${TAG_NAME} \
-            --file-name=atomcode-${TAG_NAME}-windows-x64.exe \
-            --file-path=dist/atomcode-${TAG_NAME}-windows-x64.exe \
-            --access-token=${{ secrets.ACCESS_TOKEN }}
+      # 8️⃣ 上传全部平台二进制为 workflow artifact（GitHub 内置 GITHUB_TOKEN，
+      #    无需配置任何 secret；运行完成后在 Run 页面底部 Artifacts 下载）
+      - name: Upload binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: atomcode-windows
+          path: dist/
