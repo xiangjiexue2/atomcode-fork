@@ -1,9 +1,10 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { useContext, useMemo } from 'preact/hooks';
+import { useContext, useEffect, useMemo, useRef } from 'preact/hooks';
 import { localFilePath } from '../lib/fileLinks';
 import { FileViewerContext } from '../lib/fileViewer';
 import { createMathExtensions } from '../lib/markdownMath';
+import * as echarts from 'echarts';
 
 marked.setOptions({ gfm: true, breaks: false });
 
@@ -19,11 +20,28 @@ marked.use({ tokenizer: { del: () => undefined } });
 marked.use({ extensions: createMathExtensions() });
 
 // Custom code-block renderer → matches the ported .code-block-wrapper CSS.
+// `echarts` / `chart` fenced blocks become interactive chart placeholders that
+// renderEcharts() fills after mount; the raw option JSON stays available via Copy.
+const CHART_LANGS = new Set(['echarts', 'chart', 'echart']);
+
 const renderer = new marked.Renderer();
 renderer.code = function (code: string, infostring?: string) {
   const text = code ?? '';
   if (!text.trim()) return '';
   const lang = (infostring ?? '').split(/\s+/)[0] ?? '';
+  if (CHART_LANGS.has(lang.toLowerCase())) {
+    // Validate the JSON early so bad options fall back to a code block instead
+    // of an empty chart frame.
+    try {
+      JSON.parse(text);
+      return (
+        `<div class="echart-block" data-echart="${encodeURIComponent(text)}">` +
+        `<div class="echart-canvas"></div>` +
+        `<button class="copy-button" type="button" data-copy="${encodeURIComponent(text)}">Copy</button>` +
+        `</div>`
+      );
+    } catch { /* not valid JSON — render as a plain code block below */ }
+  }
   // Escape HTML in code; syntax highlighting is intentionally omitted here.
   const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return (
@@ -88,6 +106,8 @@ export function Markdown({ content, search, sessionId, documentPath }: {
   // session or a viewer route they stay plain text: never browser navigation.
   const viewer = useContext(FileViewerContext);
   const linkable = Boolean(sessionId && viewer);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const chartsRef = useRef<echarts.ECharts[]>([]);
   const { html, files } = useMemo(() => {
     const files: string[] = [];
     const links = new marked.Renderer();
@@ -105,9 +125,10 @@ export function Markdown({ content, search, sessionId, documentPath }: {
     // SECURITY: model output is untrusted — sanitize before injecting as HTML.
     // KaTeX 输出携带 MathML <semantics><annotation encoding="..."> 原 TeX
     // （供无障碍/复制），DOMPurify 默认不放行这三个面，需显式 ADD。
+    // data-echart 携带图表配置 JSON（已 encodeURIComponent），需放行。
     const clean = DOMPurify.sanitize(raw, {
       RETURN_DOM: true,
-      ADD_ATTR: ['data-copy', 'encoding'],
+      ADD_ATTR: ['data-copy', 'data-echart', 'encoding'],
       ADD_TAGS: ['semantics', 'annotation', 'maction'],
     }) as HTMLElement;
     // A blocked URL must not leave a blue, non-functional anchor behind.
@@ -115,6 +136,41 @@ export function Markdown({ content, search, sessionId, documentPath }: {
     const sanitized = clean.innerHTML;
     return { html: search?.trim() ? highlightHtml(sanitized, search) : sanitized, files };
   }, [content, search, linkable, documentPath]);
+
+  // Render echarts blocks after the sanitized HTML lands in the DOM. The
+  // dangerouslySetInnerHTML swap destroys previous chart canvases, so every
+  // pass disposes the tracked instances first; ResizeObserver keeps charts
+  // sized when the transcript reflows (collapse, workbench resize).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    chartsRef.current.forEach(chart => chart.dispose());
+    chartsRef.current = [];
+    const observers: ResizeObserver[] = [];
+    root.querySelectorAll<HTMLElement>('.echart-block').forEach(block => {
+      const canvas = block.querySelector<HTMLElement>('.echart-canvas');
+      const raw = block.dataset.echart;
+      if (!canvas || !raw) return;
+      let option: unknown;
+      try {
+        option = JSON.parse(decodeURIComponent(raw));
+      } catch {
+        block.classList.add('echart-invalid');
+        return;
+      }
+      const chart = echarts.init(canvas, undefined, { renderer: 'canvas' });
+      chart.setOption(option as echarts.EChartsOption);
+      chartsRef.current.push(chart);
+      const observer = new ResizeObserver(() => chart.resize());
+      observer.observe(canvas);
+      observers.push(observer);
+    });
+    return () => {
+      observers.forEach(observer => observer.disconnect());
+      chartsRef.current.forEach(chart => chart.dispose());
+      chartsRef.current = [];
+    };
+  }, [html]);
 
   function onClick(e: MouseEvent) {
     const link = (e.target as HTMLElement)?.closest<HTMLAnchorElement>('a[data-local-file]');
@@ -137,6 +193,7 @@ export function Markdown({ content, search, sessionId, documentPath }: {
 
   return (
     <div
+      ref={rootRef}
       class="markdown-root assistant-message-content"
       onClick={onClick}
       onAuxClick={event => { if ((event.target as HTMLElement)?.closest('a[data-local-file]')) event.preventDefault(); }}
