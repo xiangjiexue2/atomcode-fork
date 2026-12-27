@@ -63,7 +63,7 @@ jobs:
           targets: ${{ matrix.target }}
 
       - name: Build
-        run: cargo build --release --target ${{ matrix.target }} -p atomcode-cli
+        run: cargo build --release --target ${{ matrix.target }} -p atomcode
 
       - name: Prepare artifact
         run: |
@@ -115,7 +115,7 @@ jobs:
           fi
 
       - name: Build
-        run: cargo build --release --target ${{ matrix.target }} -p atomcode-cli
+        run: cargo build --release --target ${{ matrix.target }} -p atomcode
         env:
           CARGO_TARGET_${{ matrix.target }}_LINKER: ${{ matrix.linker }}
 
@@ -153,7 +153,7 @@ jobs:
           targets: ${{ matrix.target }}
 
       - name: Build
-        run: cargo build --release --target ${{ matrix.target }} -p atomcode-cli
+        run: cargo build --release --target ${{ matrix.target }} -p atomcode
 
       - name: Prepare artifact
         shell: bash
