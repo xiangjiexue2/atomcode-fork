@@ -17,9 +17,9 @@ jobs:
     outputs:
       cache-key: ${{ steps.cache.outputs.key }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -31,13 +31,13 @@ jobs:
           npm run build --prefix webui
 
       - name: Cache webui dist
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: cache
         with:
           path: webui/dist
           key: webui-dist-${{ hashFiles('webui/package-lock.json', 'webui/src/**') }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: webui-dist
           path: webui/dist
@@ -51,9 +51,9 @@ jobs:
       matrix:
         target: [aarch64-apple-darwin, x86_64-apple-darwin]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: webui-dist
           path: webui/dist
@@ -74,7 +74,7 @@ jobs:
           chmod +x dist/*
           strip dist/* 2>/dev/null || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: atomcode-macos-${{ matrix.target }}
           path: dist/
@@ -94,9 +94,9 @@ jobs:
             arch: arm64
             linker: aarch64-linux-musl-gcc
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: webui-dist
           path: webui/dist
@@ -127,7 +127,7 @@ jobs:
           chmod +x dist/*
           strip dist/* 2>/dev/null || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: atomcode-linux-${{ matrix.target }}
           path: dist/
@@ -141,9 +141,9 @@ jobs:
       matrix:
         target: [x86_64-pc-windows-msvc, aarch64-pc-windows-msvc]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: webui-dist
           path: webui/dist
@@ -163,7 +163,7 @@ jobs:
           mkdir -p dist
           cp target/${{ matrix.target }}/release/atomcode.exe dist/atomcode-${TAG:-dev}-windows-${ARCH}.exe
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: atomcode-windows-${{ matrix.target }}
           path: dist/
@@ -175,7 +175,7 @@ jobs:
     runs-on: ubuntu-latest
     if: always()
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: atomcode-*
           merge-multiple: true
@@ -188,7 +188,7 @@ jobs:
           ls -lh release/ >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: atomcode-all-platforms
           path: release/

@@ -21,7 +21,7 @@ jobs:
     steps:
       # 1️⃣ 拉代码
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Add hosts
         run: |
@@ -31,7 +31,7 @@ jobs:
           echo "159.138.147.37 file.gitcode.com" | sudo tee -a /etc/hosts
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -81,7 +81,7 @@ jobs:
 
       # 8️⃣ 安装 Python（GitHub 已自带，但显式写更稳）
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.x"
 
@@ -92,7 +92,7 @@ jobs:
         run: python scripts/report-package-size.py --artifacts dist --baseline latest.json --output dist/package-size.json
 
       - name: Keep size report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: package-size-${{ runner.os }}
           path: dist/package-size.json
@@ -131,7 +131,7 @@ jobs:
     steps:
       # 1️⃣ 拉代码
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Add hosts
         run: |
@@ -141,7 +141,7 @@ jobs:
           echo "159.138.147.37 file.gitcode.com" | sudo tee -a /etc/hosts
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -206,7 +206,7 @@ jobs:
 
       # 9️⃣ 安装 Python
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.x"
 
@@ -217,7 +217,7 @@ jobs:
         run: python scripts/report-package-size.py --artifacts dist --baseline latest.json --output dist/package-size.json
 
       - name: Keep size report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: package-size-${{ runner.os }}
           path: dist/package-size.json
@@ -252,7 +252,7 @@ jobs:
     steps:
       # 1️⃣ 拉代码
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Add hosts
         run: |
@@ -262,7 +262,7 @@ jobs:
           Add-Content -Path C:\Windows\System32\drivers\etc\hosts -Value "159.138.147.37 file.gitcode.com"
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -308,7 +308,7 @@ jobs:
 
       # 7️⃣ 安装 Python
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.x"
 
@@ -319,7 +319,7 @@ jobs:
         run: python scripts/report-package-size.py --artifacts dist --baseline latest.json --output dist/package-size.json
 
       - name: Keep size report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: package-size-${{ runner.os }}
           path: dist/package-size.json
