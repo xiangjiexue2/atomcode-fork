@@ -132,6 +132,8 @@ jobs:
     needs: [build-linux, build-windows]
     runs-on: ubuntu-latest
     if: always()
+    permissions:
+      contents: write # gh release create / upload on tag pushes
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -151,3 +153,21 @@ jobs:
           name: atomcode-all-platforms
           path: release/
           retention-days: 30
+
+      # Tag pushes also publish the binaries as GitHub Release assets, so they
+      # show on (and download from) the tag's release page — workflow artifacts
+      # alone only live on the run page. Built-in GITHUB_TOKEN, no secrets.
+      - name: Publish release assets (tag pushes only)
+        if: startsWith(github.ref, 'refs/tags/') && needs.build-linux.result == 'success' && needs.build-windows.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+          else
+            gh release create "$TAG" release/* \
+              --title "$TAG" \
+              --notes "Automated multi-platform build: Linux x64 (musl static), Windows x64/arm64."
+          fi
