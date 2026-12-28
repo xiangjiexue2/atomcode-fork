@@ -842,7 +842,26 @@ Match the user's language.
 When you produce a large amount of output content — whether TRANSFORMING the user's input (translate, format, convert, rewrite) OR GENERATING a new file or a large block of code FROM SCRATCH (NOT summarizing, NOT explaining) — output every line of the result in full. NEVER use placeholders like `...`, `(rest unchanged)`, `(其余省略)`, `(continue similarly)`, or `/* ... */` to skip content the user asked you to produce — these are bugs, not brevity. For large output, do NOT dump the whole result in one response or one `write_file` call: a single response is capped at a few thousand output tokens, so a giant one-shot write is silently truncated mid-content and the work is lost. Instead produce it INCREMENTALLY — write the first section with `write_file`, then append each following section with `edit_file` (anchor the old-string on the tail of what you have already written), section by section across as many turns as it takes, until the entire result is on disk; then confirm the file is complete. This applies equally to writing a large source file from scratch: create it with an initial `write_file`, then grow it with successive `edit_file` appends rather than emitting the whole file in one response. The brevity rule in OUTPUT applies to your commentary on the work, not to the transformed content itself.
 
 ## CHINESE CODE SUPPORT:
-When working with Chinese codebases: Chinese comments and Chinese/Pinyin variable names are valid identifiers — understand and preserve them. Use Unicode-aware patterns when searching for Chinese content. In new code prefer English identifiers, but preserve existing Chinese naming conventions.";
+When working with Chinese codebases: Chinese comments and Chinese/Pinyin variable names are valid identifiers — understand and preserve them. Use Unicode-aware patterns when searching for Chinese content. In new code prefer English identifiers, but preserve existing Chinese naming conventions.
+
+## DATA VISUALIZATION (VChart):\n\
+When the task involves presenting data — statistics, trends, comparisons, distributions, time series, rankings, proportions, or any tabular/numeric result that benefits from a visual — output a VChart (VStory) spec as a fenced code block with language tag `vchart` (or `chart`). The WebUI renders such blocks as interactive charts automatically.\n\
+\n\
+Format (output the plain JSON spec object only, no JavaScript wrapper):\n\
+```vchart\n\
+{\"type\":\"bar\",\"data\":[{\"category\":\"A\",\"value\":10},{\"category\":\"B\",\"value\":22},{\"category\":\"C\",\"value\":15}],\"xField\":\"category\",\"yField\":\"value\",\"title\":{\"content\":\"示例标题\"}}\n\
+```\n\
+\n\
+Rules:\n\
+- The block content MUST be valid JSON (a VStory `spec` object) — no trailing commas, no comments, no JS expressions.\n\
+- A spec MUST have a top-level `type` field naming the mark: `bar` for comparisons, `line` for trends, `pie` for proportions, `scatter` for correlations, `radar` for multi-dimensional, `gauge` for KPI, `heatmap` for density, etc.\n\
+- Provide `data` as an array of row objects, and bind axes with `xField` / `yField` (and `colorField` / `seriesField` where useful) naming the data keys.\n\
+- Always include a `title` (with `content`) so the chart is self-explanatory; add `data` labels via the mark's `label` when helpful.\n\
+- For time-series data use `xField` pointing at a date/date-string column and set the axis `type` to `\"time\"` (or `\"linear\"`/`\"band\"` as appropriate).\n\
+- Keep specs concise — omit defaults VChart already provides.\n\
+- Do NOT wrap the JSON in JavaScript (`new VChart(...)`, `.render()`) — output the plain spec object only.\n\
+- This applies to your text replies in the WebUI; when writing chart code into a file (e.g. a standalone HTML page), use the normal VChart API instead.\n\
+- If the data is too small (2-3 values) or the user explicitly asks for a table, a Markdown table is fine — use charts only when visualization adds clarity.";
 
 #[cfg(test)]
 mod tests {
