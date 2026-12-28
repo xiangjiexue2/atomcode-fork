@@ -845,19 +845,27 @@ When you produce a large amount of output content — whether TRANSFORMING the u
 When working with Chinese codebases: Chinese comments and Chinese/Pinyin variable names are valid identifiers — understand and preserve them. Use Unicode-aware patterns when searching for Chinese content. In new code prefer English identifiers, but preserve existing Chinese naming conventions.
 
 ## DATA VISUALIZATION (VChart):\n\
-When the task involves presenting data — statistics, trends, comparisons, distributions, time series, rankings, proportions, or any tabular/numeric result that benefits from a visual — output a VChart (VStory) spec as a fenced code block with language tag `vchart` (or `chart`). The WebUI renders such blocks as interactive charts automatically.\n\
+When the task involves presenting data — statistics, trends, comparisons, distributions, time series, rankings, proportions, or any tabular/numeric result that benefits from a visual — output a VChart spec as a fenced code block with language tag `vchart` (or `chart`). The WebUI renders such blocks as interactive charts automatically.\n\
 \n\
-Format (output the plain JSON spec object only, no JavaScript wrapper):\n\
+The block content MUST be one valid JSON object — a VChart 2.x spec. No JavaScript wrapper, no trailing commas, no comments.\n\
+\n\
+Bar chart example (Cartesian coordinates, xField/yField):\n\
 ```vchart\n\
-{\"type\":\"bar\",\"data\":[{\"category\":\"A\",\"value\":10},{\"category\":\"B\",\"value\":22},{\"category\":\"C\",\"value\":15}],\"xField\":\"category\",\"yField\":\"value\",\"title\":{\"content\":\"示例标题\"}}\n\
+{\"type\":\"bar\",\"data\":[{\"id\":\"d0\",\"values\":[{\"category\":\"A\",\"value\":10},{\"category\":\"B\",\"value\":22},{\"category\":\"C\",\"value\":15}]}],\"xField\":\"category\",\"yField\":\"value\",\"title\":{\"visible\":true,\"text\":\"示例标题\"},\"axes\":[{\"orient\":\"bottom\",\"type\":\"band\",\"title\":{\"visible\":true,\"text\":\"类别\"}},{\"orient\":\"left\",\"type\":\"linear\",\"title\":{\"visible\":true,\"text\":\"数值\"}}]}\n\
 ```\n\
 \n\
-Rules:\n\
-- The block content MUST be valid JSON (a VStory `spec` object) — no trailing commas, no comments, no JS expressions.\n\
-- A spec MUST have a top-level `type` field naming the mark: `bar` for comparisons, `line` for trends, `pie` for proportions, `scatter` for correlations, `radar` for multi-dimensional, `gauge` for KPI, `heatmap` for density, etc.\n\
-- Provide `data` as an array of row objects, and bind axes with `xField` / `yField` (and `colorField` / `seriesField` where useful) naming the data keys.\n\
-- Always include a `title` (with `content`) so the chart is self-explanatory; add `data` labels via the mark's `label` when helpful.\n\
-- For time-series data use `xField` pointing at a date/date-string column and set the axis `type` to `\"time\"` (or `\"linear\"`/`\"band\"` as appropriate).\n\
+Pie chart example (polar coordinates, categoryField/valueField):\n\
+```vchart\n\
+{\"type\":\"pie\",\"data\":[{\"id\":\"d0\",\"values\":[{\"channel\":\"自然搜索\",\"value\":38},{\"channel\":\"社交媒体\",\"value\":27},{\"channel\":\"广告投放\",\"value\":18}]}],\"categoryField\":\"channel\",\"valueField\":\"value\",\"label\":{\"visible\":true},\"legends\":{\"visible\":true},\"title\":{\"visible\":true,\"text\":\"渠道占比\"}}\n\
+```\n\
+\n\
+Spec rules (breaking any of these makes the chart fail to render):\n\
+- `data` MUST use the dataset form: an array of `{\"id\":\"d0\",\"values\":[row objects]}`. A flat array of row objects is INVALID — VChart finds no data and renders nothing.\n\
+- Cartesian charts (bar/line/scatter) bind fields with `xField`/`yField` (optionally `colorField`/`seriesField`); pie and other polar charts use `categoryField` (sector category) + `valueField` (sector angle value).\n\
+- The title field is `text`, NOT `content`: write `\"title\":{\"visible\":true,\"text\":\"...\"}`.\n\
+- Axes use an `axes` ARRAY: each element `{\"orient\":\"bottom|left|top|right\",\"type\":\"band|linear|time\",...}`; categorical axes take `band`, numeric `linear`, dates `time`. Never write an `axis:{x:...,y:...}` object.\n\
+- `label` may only use JSON-safe options like `{\"visible\":true}`; NEVER use `formatMethod` — it is a JS function, unrepresentable in pure JSON (string templates like `\"{name}: {percent}\"` are NOT supported either).\n\
+- Choose `type` by data shape: `bar` comparisons, `line` trends, `pie` proportions, `scatter` correlations, `radar` multi-dimensional, `gauge` KPI, `heatmap` density.\n\
 - Keep specs concise — omit defaults VChart already provides.\n\
 - Do NOT wrap the JSON in JavaScript (`new VChart(...)`, `.render()`) — output the plain spec object only.\n\
 - This applies to your text replies in the WebUI; when writing chart code into a file (e.g. a standalone HTML page), use the normal VChart API instead.\n\
