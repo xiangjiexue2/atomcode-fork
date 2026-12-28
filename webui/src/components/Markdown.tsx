@@ -4,7 +4,13 @@ import { useContext, useEffect, useMemo, useRef } from 'preact/hooks';
 import { localFilePath } from '../lib/fileLinks';
 import { FileViewerContext } from '../lib/fileViewer';
 import { createMathExtensions } from '../lib/markdownMath';
-import { VChart } from '@visactor/vchart';
+// Default import, not named: the root default re-export is what pulls the
+// side-effectful `vchart-all` registration into the bundle. The named export
+// resolves to the bare core class — the chart-type modules are tree-shaken
+// (their registration side effects are not sideEffects-whitelisted), leaving
+// the chart factory empty and every `new VChart(...)` failing with
+// "init chart fail".
+import VChart from '@visactor/vchart';
 
 marked.setOptions({ gfm: true, breaks: false });
 
