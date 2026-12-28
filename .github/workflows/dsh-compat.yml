@@ -25,16 +25,16 @@ jobs:
       DSH_PIN: 3c8592f5417a5cb74e52832ac656260f3a3b58ee
       DSH_CHANNEL: ${{ matrix.channel }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: deepseek-ai/deepseek-harness
           path: upstream
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24.22.3
       - name: Resolve and record the upstream source
@@ -49,7 +49,7 @@ jobs:
           git -C upstream diff "$DSH_PIN" HEAD -- docs/upgrade-guide > "$RUNNER_TEMP/upgrade-guide.patch"
       - name: Retain the selected source and upgrade guides
         if: ${{ !cancelled() && steps.resolve-source.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dsh-upgrade-guide-${{ matrix.channel }}
           path: |
@@ -143,7 +143,7 @@ jobs:
           ATOMCODE_DSH_NODE_PERMISSION=1 node integrations/dsh/verify-drivers.mjs
           (cd upstream && node node_modules/vitest/vitest.mjs run --config tmp/atomcode-spike/vitest.config.ts tmp/atomcode-spike/p2-factory-acp.spec.ts)
           python3 integrations/dsh/verify-web-command.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.channel == 'pinned'
         with:
           name: dsh-runtime-${{ github.sha }}
@@ -161,10 +161,10 @@ jobs:
           - version: 16
             ref: ac04d525466114df888aff879d1a1a9d19860bcb
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ matrix.ref }}
           path: reader-source
@@ -186,13 +186,13 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24.22.3
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dsh-runtime-${{ github.sha }}
           path: ${{ runner.temp }}/dsh-distribution
