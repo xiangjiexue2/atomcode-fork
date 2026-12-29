@@ -1,0 +1,33 @@
+{
+  "type": "venn",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "sets": [
+            "A"
+          ],
+          "value": 10
+        },
+        {
+          "sets": [
+            "B"
+          ],
+          "value": 15
+        },
+        {
+          "sets": [
+            "A",
+            "B"
+          ],
+          "value": 5
+        }
+      ]
+    }
+  ],
+  "title": {
+    "visible": true,
+    "text": "韦恩图示例"
+  }
+}

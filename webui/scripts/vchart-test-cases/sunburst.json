@@ -1,0 +1,32 @@
+{
+  "type": "sunburst",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "name": "Root",
+          "children": [
+            {
+              "name": "A",
+              "children": [
+                {
+                  "name": "A1",
+                  "value": 30
+                }
+              ]
+            },
+            {
+              "name": "B",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "title": {
+    "visible": true,
+    "text": "旭日图示例"
+  }
+}

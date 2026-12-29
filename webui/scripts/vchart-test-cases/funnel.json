@@ -1,0 +1,28 @@
+{
+  "type": "funnel",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "stage": "Visit",
+          "v": 1000
+        },
+        {
+          "stage": "Cart",
+          "v": 400
+        },
+        {
+          "stage": "Buy",
+          "v": 120
+        }
+      ]
+    }
+  ],
+  "categoryField": "stage",
+  "valueField": "v",
+  "title": {
+    "visible": true,
+    "text": "漏斗图示例"
+  }
+}

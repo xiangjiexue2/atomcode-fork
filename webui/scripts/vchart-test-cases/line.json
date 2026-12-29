@@ -1,0 +1,28 @@
+{
+  "type": "line",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "m": "Jan",
+          "v": 820
+        },
+        {
+          "m": "Feb",
+          "v": 932
+        },
+        {
+          "m": "Mar",
+          "v": 901
+        }
+      ]
+    }
+  ],
+  "xField": "m",
+  "yField": "v",
+  "title": {
+    "visible": true,
+    "text": "折线图示例"
+  }
+}

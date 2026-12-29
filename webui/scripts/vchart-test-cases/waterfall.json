@@ -1,0 +1,33 @@
+{
+  "type": "waterfall",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "step": "Start",
+          "val": 100
+        },
+        {
+          "step": "+Rev",
+          "val": 50
+        },
+        {
+          "step": "-Cost",
+          "val": -30
+        },
+        {
+          "step": "End",
+          "val": 120,
+          "total": true
+        }
+      ]
+    }
+  ],
+  "xField": "step",
+  "yField": "val",
+  "title": {
+    "visible": true,
+    "text": "瀑布图示例"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "rose",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "cat": "A",
+          "v": 10
+        },
+        {
+          "cat": "B",
+          "v": 22
+        },
+        {
+          "cat": "C",
+          "v": 15
+        }
+      ]
+    }
+  ],
+  "categoryField": "cat",
+  "valueField": "v",
+  "title": {
+    "visible": true,
+    "text": "玫瑰图示例"
+  }
+}

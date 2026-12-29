@@ -41,7 +41,8 @@
     "test:quota": "node scripts/quota-e2e.mjs",
     "test:mcp-session": "node scripts/mcp-session-e2e.mjs",
     "test:live-goal": "node scripts/live-goal-e2e.mjs",
-    "test:vchart-render": "node scripts/vchart-render-e2e.mjs"
+    "test:vchart-render": "node scripts/vchart-render-e2e.mjs",
+    "test:vchart-specs": "node scripts/validate-vchart-test-cases.mjs"
   },
   "engines": {
     "node": ">=22.6"

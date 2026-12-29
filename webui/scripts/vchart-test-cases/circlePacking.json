@@ -1,0 +1,27 @@
+{
+  "type": "circlePacking",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "name": "Root",
+          "children": [
+            {
+              "name": "A",
+              "value": 100
+            },
+            {
+              "name": "B",
+              "value": 60
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "title": {
+    "visible": true,
+    "text": "圆形填充图示例"
+  }
+}

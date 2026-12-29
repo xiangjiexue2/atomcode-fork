@@ -1,0 +1,28 @@
+{
+  "type": "scatter",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "x": 170,
+          "y": 65
+        },
+        {
+          "x": 175,
+          "y": 70
+        },
+        {
+          "x": 168,
+          "y": 60
+        }
+      ]
+    }
+  ],
+  "xField": "x",
+  "yField": "y",
+  "title": {
+    "visible": true,
+    "text": "散点图示例"
+  }
+}

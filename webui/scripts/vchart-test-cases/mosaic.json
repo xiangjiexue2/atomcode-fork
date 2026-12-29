@@ -1,0 +1,37 @@
+{
+  "type": "mosaic",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "x": "A",
+          "y": "yes",
+          "v": 50
+        },
+        {
+          "x": "A",
+          "y": "no",
+          "v": 30
+        },
+        {
+          "x": "B",
+          "y": "yes",
+          "v": 40
+        },
+        {
+          "x": "B",
+          "y": "no",
+          "v": 60
+        }
+      ]
+    }
+  ],
+  "xField": "x",
+  "yField": "y",
+  "weightField": "v",
+  "title": {
+    "visible": true,
+    "text": "马赛克图示例"
+  }
+}

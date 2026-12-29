@@ -1,0 +1,20 @@
+{
+  "type": "circularProgress",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "v": 0.72
+        }
+      ]
+    }
+  ],
+  "title": {
+    "visible": true,
+    "text": "环形进度示例"
+  },
+  "circularProgress": {
+    "percent": 0.72
+  }
+}

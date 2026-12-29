@@ -1,0 +1,38 @@
+{
+  "type": "radar",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "dim": "Speed",
+          "v": 80
+        },
+        {
+          "dim": "Power",
+          "v": 65
+        },
+        {
+          "dim": "Range",
+          "v": 90
+        }
+      ]
+    }
+  ],
+  "xField": "dim",
+  "yField": "v",
+  "title": {
+    "visible": true,
+    "text": "雷达图示例"
+  },
+  "axes": [
+    {
+      "orient": "radius",
+      "type": "linear"
+    },
+    {
+      "orient": "angle",
+      "type": "band"
+    }
+  ]
+}

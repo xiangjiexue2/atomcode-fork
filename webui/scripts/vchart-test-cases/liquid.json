@@ -1,0 +1,20 @@
+{
+  "type": "liquid",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "v": 0.72
+        }
+      ]
+    }
+  ],
+  "title": {
+    "visible": true,
+    "text": "水波图示例"
+  },
+  "liquid": {
+    "percent": 0.72
+  }
+}

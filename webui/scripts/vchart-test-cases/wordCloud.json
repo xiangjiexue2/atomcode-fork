@@ -1,0 +1,26 @@
+{
+  "type": "wordCloud",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "name": "AtomCode",
+          "value": 100
+        },
+        {
+          "name": "VChart",
+          "value": 80
+        },
+        {
+          "name": "Rust",
+          "value": 60
+        }
+      ]
+    }
+  ],
+  "title": {
+    "visible": true,
+    "text": "词云示例"
+  }
+}

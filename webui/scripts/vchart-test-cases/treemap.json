@@ -1,0 +1,31 @@
+{
+  "type": "treemap",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "name": "Root",
+          "children": [
+            {
+              "name": "A",
+              "value": 100
+            },
+            {
+              "name": "B",
+              "value": 60
+            },
+            {
+              "name": "C",
+              "value": 40
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "title": {
+    "visible": true,
+    "text": "矩形树图示例"
+  }
+}

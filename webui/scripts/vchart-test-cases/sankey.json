@@ -1,0 +1,27 @@
+{
+  "type": "sankey",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "source": "A",
+          "target": "B",
+          "value": 10
+        },
+        {
+          "source": "B",
+          "target": "C",
+          "value": 7
+        }
+      ]
+    }
+  ],
+  "sourceField": "source",
+  "targetField": "target",
+  "weightField": "value",
+  "title": {
+    "visible": true,
+    "text": "桑基图示例"
+  }
+}

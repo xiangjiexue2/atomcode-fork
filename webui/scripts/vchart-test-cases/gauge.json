@@ -1,0 +1,33 @@
+{
+  "type": "gauge",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "v": 72
+        }
+      ]
+    }
+  ],
+  "title": {
+    "visible": true,
+    "text": "仪表盘示例"
+  },
+  "gauge": {
+    "indicator": {
+      "visible": true,
+      "text": "72%"
+    }
+  },
+  "axes": [
+    {
+      "orient": "radius",
+      "type": "linear",
+      "domain": [
+        0,
+        100
+      ]
+    }
+  ]
+}

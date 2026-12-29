@@ -1,0 +1,20 @@
+{
+  "type": "linearProgress",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "v": 0.72
+        }
+      ]
+    }
+  ],
+  "title": {
+    "visible": true,
+    "text": "线性进度示例"
+  },
+  "linearProgress": {
+    "percent": 0.72
+  }
+}

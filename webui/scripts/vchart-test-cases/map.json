@@ -1,0 +1,22 @@
+{
+  "type": "map",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "name": "Beijing",
+          "value": 100
+        },
+        {
+          "name": "Shanghai",
+          "value": 80
+        }
+      ]
+    }
+  ],
+  "title": {
+    "visible": true,
+    "text": "地图示例"
+  }
+}

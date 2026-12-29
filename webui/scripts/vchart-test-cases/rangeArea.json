@@ -1,0 +1,27 @@
+{
+  "type": "rangeArea",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "m": "Jan",
+          "low": 10,
+          "high": 30
+        },
+        {
+          "m": "Feb",
+          "low": 15,
+          "high": 40
+        }
+      ]
+    }
+  ],
+  "xField": "m",
+  "lowField": "low",
+  "highField": "high",
+  "title": {
+    "visible": true,
+    "text": "范围面积图示例"
+  }
+}

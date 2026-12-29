@@ -1,0 +1,32 @@
+{
+  "type": "heatmap",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "x": "Mon",
+          "y": "9am",
+          "v": 10
+        },
+        {
+          "x": "Mon",
+          "y": "10am",
+          "v": 15
+        },
+        {
+          "x": "Tue",
+          "y": "9am",
+          "v": 8
+        }
+      ]
+    }
+  ],
+  "xField": "x",
+  "yField": "y",
+  "colorField": "v",
+  "title": {
+    "visible": true,
+    "text": "热力图示例"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "common",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "cat": "A",
+          "v": 10
+        },
+        {
+          "cat": "B",
+          "v": 22
+        }
+      ]
+    }
+  ],
+  "title": {
+    "visible": true,
+    "text": "通用图表示例"
+  }
+}

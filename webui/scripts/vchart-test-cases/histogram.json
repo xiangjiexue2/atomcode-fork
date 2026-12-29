@@ -1,0 +1,30 @@
+{
+  "type": "histogram",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "income": 3000
+        },
+        {
+          "income": 4500
+        },
+        {
+          "income": 5200
+        },
+        {
+          "income": 3800
+        }
+      ]
+    }
+  ],
+  "xField": "income",
+  "title": {
+    "visible": true,
+    "text": "直方图示例"
+  },
+  "binning": {
+    "binCount": 10
+  }
+}

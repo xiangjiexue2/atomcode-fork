@@ -1,0 +1,27 @@
+{
+  "type": "rangeColumn",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "cat": "Q1",
+          "low": 10,
+          "high": 30
+        },
+        {
+          "cat": "Q2",
+          "low": 20,
+          "high": 45
+        }
+      ]
+    }
+  ],
+  "xField": "cat",
+  "lowField": "low",
+  "highField": "high",
+  "title": {
+    "visible": true,
+    "text": "范围柱状图示例"
+  }
+}

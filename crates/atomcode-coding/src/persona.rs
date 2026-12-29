@@ -849,47 +849,147 @@ When the task involves presenting data — statistics, trends, comparisons, dist
 \n\
 The block content MUST be one valid JSON object — a VChart 2.x spec. No JavaScript wrapper, no trailing commas, no comments.\n\
 \n\
-**CRITICAL — dataset form**: `data` MUST be an array of `{\"id\":\"d0\",\"values\":[row objects]}`. A flat array of row objects like `[{\"x\":1,\"y\":2}]` is INVALID — VChart finds no data and renders nothing. Always wrap rows inside a dataset object with an `id` field.\n\
+**CRITICAL — dataset form**: `data` MUST be an array of `{\"id\":\"d0\",\"values\":[row objects]}`. A flat array of row objects like ` [{\"x\":1,\"y\":2}]` is INVALID — VChart finds no data and renders nothing. Always wrap rows inside a dataset object with an `id` field.\n\
 \n\
-Bar chart example (Cartesian coordinates, xField/yField):\n\
+All 29 supported chart types (VChart 2.x `ChartTypeEnum`), grouped by coordinate system:\n\
+Cartesian charts (xField/yField):\n\
+bar — Comparison by category (xField/yField):\n\
 ```vchart\n\
-{\"type\":\"bar\",\"data\":[{\"id\":\"d0\",\"values\":[{\"category\":\"A\",\"value\":10},{\"category\":\"B\",\"value\":22},{\"category\":\"C\",\"value\":15}]}],\"xField\":\"category\",\"yField\":\"value\",\"title\":{\"visible\":true,\"text\":\"示例标题\"},\"axes\":[{\"orient\":\"bottom\",\"type\":\"band\",\"title\":{\"visible\":true,\"text\":\"类别\"}},{\"orient\":\"left\",\"type\":\"linear\",\"title\":{\"visible\":true,\"text\":\"数值\"}}]}\n\
+{\"type\":\"bar\",\"data\":[{\"id\":\"d0\",\"values\":[{\"cat\":\"A\",\"val\":10},{\"cat\":\"B\",\"val\":22},{\"cat\":\"C\",\"val\":15}]}],\"xField\":\"cat\",\"yField\":\"val\",\"title\":{\"visible\":true,\"text\":\"柱状图示例\"},\"axes\":[{\"orient\":\"bottom\",\"type\":\"band\"},{\"orient\":\"left\",\"type\":\"linear\"}]}\n\
 ```\n\
-\n\
-Line chart example (time series / trends, xField/yField):\n\
+line — Trends over time/sequence (xField/yField):\n\
 ```vchart\n\
-{\"type\":\"line\",\"data\":[{\"id\":\"d0\",\"values\":[{\"month\":\"1月\",\"线上\":820,\"线下\":620},{\"month\":\"2月\",\"线上\":932,\"线下\":901},{\"month\":\"3月\",\"线上\":901,\"线下\":734},{\"month\":\"4月\",\"线上\":1090,\"线下\":820}]}],\"xField\":\"month\",\"yField\":\"value\",\"seriesField\":\"type\",\"colorField\":\"type\",\"title\":{\"visible\":true,\"text\":\"渠道月度对比\"},\"legends\":{\"visible\":true}}\n\
+{\"type\":\"line\",\"data\":[{\"id\":\"d0\",\"values\":[{\"m\":\"Jan\",\"v\":820},{\"m\":\"Feb\",\"v\":932},{\"m\":\"Mar\",\"v\":901}]}],\"xField\":\"m\",\"yField\":\"v\",\"title\":{\"visible\":true,\"text\":\"折线图示例\"}}\n\
 ```\n\
-Note: for multi-series line charts, use `seriesField` to group rows into separate lines. Each row has a series identifier field (e.g. `\"type\":\"线上\"`).\n\
-\n\
-Pie chart example (polar coordinates, categoryField/valueField):\n\
+area — Cumulative volume/trend (xField/yField):\n\
 ```vchart\n\
-{\"type\":\"pie\",\"data\":[{\"id\":\"d0\",\"values\":[{\"channel\":\"自然搜索\",\"value\":38},{\"channel\":\"社交媒体\",\"value\":27},{\"channel\":\"广告投放\",\"value\":18}]}],\"categoryField\":\"channel\",\"valueField\":\"value\",\"label\":{\"visible\":true},\"legends\":{\"visible\":true},\"title\":{\"visible\":true,\"text\":\"渠道占比\"}}\n\
+{\"type\":\"area\",\"data\":[{\"id\":\"d0\",\"values\":[{\"m\":\"Jan\",\"v\":820},{\"m\":\"Feb\",\"v\":932},{\"m\":\"Mar\",\"v\":901}]}],\"xField\":\"m\",\"yField\":\"v\",\"title\":{\"visible\":true,\"text\":\"面积图示例\"}}\n\
 ```\n\
-\n\
-Scatter chart example (correlations, xField/yField):\n\
+scatter — Correlation between two variables (xField/yField):\n\
 ```vchart\n\
-{\"type\":\"scatter\",\"data\":[{\"id\":\"d0\",\"values\":[{\"height\":170,\"weight\":65},{\"height\":175,\"weight\":70},{\"height\":168,\"weight\":60},{\"height\":180,\"weight\":75}]}],\"xField\":\"height\",\"yField\":\"weight\",\"title\":{\"visible\":true,\"text\":\"身高体重关系\"}}\n\
+{\"type\":\"scatter\",\"data\":[{\"id\":\"d0\",\"values\":[{\"x\":170,\"y\":65},{\"x\":175,\"y\":70},{\"x\":168,\"y\":60}]}],\"xField\":\"x\",\"yField\":\"y\",\"title\":{\"visible\":true,\"text\":\"散点图示例\"}}\n\
 ```\n\
-\n\
-Histogram example (distribution, value field only):\n\
+histogram — Distribution of a numeric field (xField + binning):\n\
 ```vchart\n\
-{\"type\":\"histogram\",\"data\":[{\"id\":\"d0\",\"values\":[{\"income\":3000},{\"income\":4500},{\"income\":5200},{\"income\":3800},{\"income\":6100},{\"income\":4200},{\"income\":5500},{\"income\":3900}]}],\"xField\":\"income\",\"title\":{\"visible\":true,\"text\":\"收入分布\"},\"binning\":{\"binCount\":10}}\n\
+{\"type\":\"histogram\",\"data\":[{\"id\":\"d0\",\"values\":[{\"income\":3000},{\"income\":4500},{\"income\":5200},{\"income\":3800}]}],\"xField\":\"income\",\"title\":{\"visible\":true,\"text\":\"直方图示例\"},\"binning\":{\"binCount\":10}}\n\
+```\n\
+heatmap — Density matrix (xField/yField/colorField):\n\
+```vchart\n\
+{\"type\":\"heatmap\",\"data\":[{\"id\":\"d0\",\"values\":[{\"x\":\"Mon\",\"y\":\"9am\",\"v\":10},{\"x\":\"Mon\",\"y\":\"10am\",\"v\":15},{\"x\":\"Tue\",\"y\":\"9am\",\"v\":8}]}],\"xField\":\"x\",\"yField\":\"y\",\"colorField\":\"v\",\"title\":{\"visible\":true,\"text\":\"热力图示例\"}}\n\
+```\n\
+boxPlot — Group distribution & outliers (xField/yField (yField is array)):\n\
+```vchart\n\
+{\"type\":\"boxPlot\",\"data\":[{\"id\":\"d0\",\"values\":[{\"g\":\"A\",\"v\":[5,12,15,18,25]},{\"g\":\"B\",\"v\":[8,15,18,22,30]}]}],\"xField\":\"g\",\"yField\":\"v\",\"title\":{\"visible\":true,\"text\":\"箱线图示例\"}}\n\
+```\n\
+waterfall — Cumulative increase/decrease (xField/yField):\n\
+```vchart\n\
+{\"type\":\"waterfall\",\"data\":[{\"id\":\"d0\",\"values\":[{\"step\":\"Start\",\"val\":100},{\"step\":\"+Rev\",\"val\":50},{\"step\":\"-Cost\",\"val\":-30},{\"step\":\"End\",\"val\":120,\"total\":true}]}],\"xField\":\"step\",\"yField\":\"val\",\"title\":{\"visible\":true,\"text\":\"瀑布图示例\"}}\n\
+```\n\
+rangeColumn — Range per category (xField/lowField/highField):\n\
+```vchart\n\
+{\"type\":\"rangeColumn\",\"data\":[{\"id\":\"d0\",\"values\":[{\"cat\":\"Q1\",\"low\":10,\"high\":30},{\"cat\":\"Q2\",\"low\":20,\"high\":45}]}],\"xField\":\"cat\",\"lowField\":\"low\",\"highField\":\"high\",\"title\":{\"visible\":true,\"text\":\"范围柱状图示例\"}}\n\
+```\n\
+rangeArea — Range band over time (xField/lowField/highField):\n\
+```vchart\n\
+{\"type\":\"rangeArea\",\"data\":[{\"id\":\"d0\",\"values\":[{\"m\":\"Jan\",\"low\":10,\"high\":30},{\"m\":\"Feb\",\"low\":15,\"high\":40}]}],\"xField\":\"m\",\"lowField\":\"low\",\"highField\":\"high\",\"title\":{\"visible\":true,\"text\":\"范围面积图示例\"}}\n\
+```\n\
+liquid — KPI fill percentage (percent):\n\
+```vchart\n\
+{\"type\":\"liquid\",\"data\":[{\"id\":\"d0\",\"values\":[{\"v\":0.72}]}],\"title\":{\"visible\":true,\"text\":\"水波图示例\"},\"liquid\":{\"percent\":0.72}}\n\
+```\n\
+mosaic — Categorical proportion blocks (xField/yField/weightField):\n\
+```vchart\n\
+{\"type\":\"mosaic\",\"data\":[{\"id\":\"d0\",\"values\":[{\"x\":\"A\",\"y\":\"yes\",\"v\":50},{\"x\":\"A\",\"y\":\"no\",\"v\":30},{\"x\":\"B\",\"y\":\"yes\",\"v\":40},{\"x\":\"B\",\"y\":\"no\",\"v\":60}]}],\"xField\":\"x\",\"yField\":\"y\",\"weightField\":\"v\",\"title\":{\"visible\":true,\"text\":\"马赛克图示例\"}}\n\
+```\n\
+Polar charts (categoryField/valueField or axes):\n\
+pie — Proportions of a whole (categoryField/valueField):\n\
+```vchart\n\
+{\"type\":\"pie\",\"data\":[{\"id\":\"d0\",\"values\":[{\"ch\":\"Search\",\"v\":38},{\"ch\":\"Social\",\"v\":27},{\"ch\":\"Ads\",\"v\":18}]}],\"categoryField\":\"ch\",\"valueField\":\"v\",\"label\":{\"visible\":true},\"legends\":{\"visible\":true},\"title\":{\"visible\":true,\"text\":\"饼图示例\"}}\n\
+```\n\
+rose — Categorical magnitude (categoryField/valueField):\n\
+```vchart\n\
+{\"type\":\"rose\",\"data\":[{\"id\":\"d0\",\"values\":[{\"cat\":\"A\",\"v\":10},{\"cat\":\"B\",\"v\":22},{\"cat\":\"C\",\"v\":15}]}],\"categoryField\":\"cat\",\"valueField\":\"v\",\"title\":{\"visible\":true,\"text\":\"玫瑰图示例\"}}\n\
+```\n\
+radar — Multi-dimensional comparison (xField/yField + axes):\n\
+```vchart\n\
+{\"type\":\"radar\",\"data\":[{\"id\":\"d0\",\"values\":[{\"dim\":\"Speed\",\"v\":80},{\"dim\":\"Power\",\"v\":65},{\"dim\":\"Range\",\"v\":90}]}],\"xField\":\"dim\",\"yField\":\"v\",\"title\":{\"visible\":true,\"text\":\"雷达图示例\"},\"axes\":[{\"orient\":\"radius\",\"type\":\"linear\"},{\"orient\":\"angle\",\"type\":\"band\"}]}\n\
+```\n\
+gauge — KPI gauge dial (indicator + axis domain):\n\
+```vchart\n\
+{\"type\":\"gauge\",\"data\":[{\"id\":\"d0\",\"values\":[{\"v\":72}]}],\"title\":{\"visible\":true,\"text\":\"仪表盘示例\"},\"gauge\":{\"indicator\":{\"visible\":true,\"text\":\"72%\"}},\"axes\":[{\"orient\":\"radius\",\"type\":\"linear\",\"domain\":[0,100]}]}\n\
+```\n\
+Hierarchical charts (data with children):\n\
+treemap — Hierarchical size (data with children):\n\
+```vchart\n\
+{\"type\":\"treemap\",\"data\":[{\"id\":\"d0\",\"values\":[{\"name\":\"Root\",\"children\":[{\"name\":\"A\",\"value\":100},{\"name\":\"B\",\"value\":60},{\"name\":\"C\",\"value\":40}]}]}],\"title\":{\"visible\":true,\"text\":\"矩形树图示例\"}}\n\
+```\n\
+sunburst — Hierarchical rings (data with children):\n\
+```vchart\n\
+{\"type\":\"sunburst\",\"data\":[{\"id\":\"d0\",\"values\":[{\"name\":\"Root\",\"children\":[{\"name\":\"A\",\"children\":[{\"name\":\"A1\",\"value\":30}]},{\"name\":\"B\",\"value\":50}]}]}],\"title\":{\"visible\":true,\"text\":\"旭日图示例\"}}\n\
+```\n\
+circlePacking — Nested circles by size (data with children):\n\
+```vchart\n\
+{\"type\":\"circlePacking\",\"data\":[{\"id\":\"d0\",\"values\":[{\"name\":\"Root\",\"children\":[{\"name\":\"A\",\"value\":100},{\"name\":\"B\",\"value\":60}]}]}],\"title\":{\"visible\":true,\"text\":\"圆形填充图示例\"}}\n\
+```\n\
+Flow & relationship charts:\n\
+sankey — Flow between nodes (sourceField/targetField/weightField):\n\
+```vchart\n\
+{\"type\":\"sankey\",\"data\":[{\"id\":\"d0\",\"values\":[{\"source\":\"A\",\"target\":\"B\",\"value\":10},{\"source\":\"B\",\"target\":\"C\",\"value\":7}]}],\"sourceField\":\"source\",\"targetField\":\"target\",\"weightField\":\"value\",\"title\":{\"visible\":true,\"text\":\"桑基图示例\"}}\n\
+```\n\
+funnel — Conversion stages (categoryField/valueField):\n\
+```vchart\n\
+{\"type\":\"funnel\",\"data\":[{\"id\":\"d0\",\"values\":[{\"stage\":\"Visit\",\"v\":1000},{\"stage\":\"Cart\",\"v\":400},{\"stage\":\"Buy\",\"v\":120}]}],\"categoryField\":\"stage\",\"valueField\":\"v\",\"title\":{\"visible\":true,\"text\":\"漏斗图示例\"}}\n\
+```\n\
+correlation — Correlation matrix (variables array):\n\
+```vchart\n\
+{\"type\":\"correlation\",\"data\":[{\"id\":\"d0\",\"values\":[{\"a\":1,\"b\":2,\"c\":3},{\"a\":2,\"b\":4,\"c\":5},{\"a\":3,\"b\":6,\"c\":9}]}],\"variables\":[\"a\",\"b\",\"c\"],\"title\":{\"visible\":true,\"text\":\"相关图示例\"}}\n\
+```\n\
+Special charts:\n\
+map — Geographic distribution (data with geo names):\n\
+```vchart\n\
+{\"type\":\"map\",\"data\":[{\"id\":\"d0\",\"values\":[{\"name\":\"Beijing\",\"value\":100},{\"name\":\"Shanghai\",\"value\":80}]}],\"title\":{\"visible\":true,\"text\":\"地图示例\"}}\n\
+```\n\
+wordCloud — Word frequency cloud (name/value):\n\
+```vchart\n\
+{\"type\":\"wordCloud\",\"data\":[{\"id\":\"d0\",\"values\":[{\"name\":\"AtomCode\",\"value\":100},{\"name\":\"VChart\",\"value\":80},{\"name\":\"Rust\",\"value\":60}]}],\"title\":{\"visible\":true,\"text\":\"词云示例\"}}\n\
+```\n\
+venn — Set overlap (sets array + value):\n\
+```vchart\n\
+{\"type\":\"venn\",\"data\":[{\"id\":\"d0\",\"values\":[{\"sets\":[\"A\"],\"value\":10},{\"sets\":[\"B\"],\"value\":15},{\"sets\":[\"A\",\"B\"],\"value\":5}]}],\"title\":{\"visible\":true,\"text\":\"韦恩图示例\"}}\n\
+```\n\
+Progress charts (percent 0-1):\n\
+circularProgress — KPI progress ring (percent (0-1)):\n\
+```vchart\n\
+{\"type\":\"circularProgress\",\"data\":[{\"id\":\"d0\",\"values\":[{\"v\":0.72}]}],\"title\":{\"visible\":true,\"text\":\"环形进度示例\"},\"circularProgress\":{\"percent\":0.72}}\n\
+```\n\
+linearProgress — KPI progress bar (percent (0-1)):\n\
+```vchart\n\
+{\"type\":\"linearProgress\",\"data\":[{\"id\":\"d0\",\"values\":[{\"v\":0.72}]}],\"title\":{\"visible\":true,\"text\":\"线性进度示例\"},\"linearProgress\":{\"percent\":0.72}}\n\
+```\n\
+Generic / mixed:\n\
+common — Generic/mixed chart type (depends on series):\n\
+```vchart\n\
+{\"type\":\"common\",\"data\":[{\"id\":\"d0\",\"values\":[{\"cat\":\"A\",\"v\":10},{\"cat\":\"B\",\"v\":22}]}],\"title\":{\"visible\":true,\"text\":\"通用图表示例\"}}\n\
 ```\n\
 \n\
 Spec rules (breaking any of these makes the chart fail to render):\n\
-- **`data` dataset form is the #1 failure cause**: MUST be `[{\"id\":\"d0\",\"values\":[...]}]`. Never `[{row1},{row2}]` directly.\n\
-- Cartesian charts (bar/line/scatter/histogram) bind fields with `xField`/`yField`; pie and other polar charts use `categoryField` + `valueField`.\n\
-- Multi-series charts (grouped bar, multi-line): use `seriesField` to identify which row belongs to which series; optionally `colorField` for color mapping.\n\
-- The title field is `text`, NOT `content`: write `\"title\":{\"visible\":true,\"text\":\"...\"}`.\n\
-- Axes use an `axes` ARRAY: each element `{\"orient\":\"bottom|left|top|right\",\"type\":\"band|linear|time\",...}`; categorical axes take `band`, numeric `linear`, dates `time`. Never write an `axis:{x:...,y:...}` object.\n\
-- `label` may only use JSON-safe options like `{\"visible\":true}`; NEVER use `formatMethod` — it is a JS function, unrepresentable in pure JSON.\n\
-- Choose `type` by data shape: `bar` comparisons, `line` trends/time series, `pie` proportions, `scatter` correlations, `histogram` distribution, `radar` multi-dimensional, `gauge` KPI, `heatmap` density.\n\
+- **data dataset form is the #1 failure cause**: MUST be [{\"id\":\"d0\",\"values\":[...]}]. Never [{row1},{row2}] directly.\n\
+- Cartesian charts (bar/line/area/scatter/histogram/heatmap/boxPlot/waterfall/rangeColumn/rangeArea/mosaic) bind fields with xField/yField.\n\
+- Polar charts (pie/rose) use categoryField + valueField; radar uses axes array with orient:\"angle\"/\"radius\"; gauge uses axes with domain.\n\
+- Hierarchical charts (treemap/sunburst/circlePacking) use nested data with children arrays.\n\
+- Flow charts: sankey uses sourceField/targetField/weightField; funnel uses categoryField/valueField; correlation uses variables array.\n\
+- Progress charts (circularProgress/linearProgress) use percent field (0-1).\n\
+- Multi-series charts: use seriesField to group rows; optionally colorField for color mapping.\n\
+- The title field is text, NOT content: write \"title\":{\"visible\":true,\"text\":\"...\"}.\n\
+- Axes use an axes ARRAY: each element {\"orient\":\"bottom|left|top|right\",\"type\":\"band|linear|time\",...}. Never write an axis:{x:...,y:...} object.\n\
+- label may only use JSON-safe options like {\"visible\":true}; NEVER use formatMethod.\n\
 - Keep specs concise — omit defaults VChart already provides.\n\
-- Do NOT wrap the JSON in JavaScript (`new VChart(...)`, `.render()`) — output the plain spec object only.\n\
-- This applies to your text replies in the WebUI; when writing chart code into a file (e.g. a standalone HTML page), use the normal VChart API instead.\n\
-- If the data is too small (2-3 values) or the user explicitly asks for a table, a Markdown table is fine — use charts only when visualization adds clarity.\n\
-- For distribution analysis: histogram with explicit `binning.binCount` (5-20); for group comparison: bar or violin; for time series: line with real time order.";
+- Do NOT wrap the JSON in JavaScript (new VChart(...), .render()) — output the plain spec object only.\n\
+- This applies to your text replies in the WebUI; when writing chart code into a file, use the normal VChart API instead.\n\
+- If the data is too small (2-3 values) or the user explicitly asks for a table, a Markdown table is fine.\n\
+";
+
+
 
 #[cfg(test)]
 mod tests {

@@ -1,0 +1,38 @@
+{
+  "type": "bar",
+  "data": [
+    {
+      "id": "d0",
+      "values": [
+        {
+          "cat": "A",
+          "val": 10
+        },
+        {
+          "cat": "B",
+          "val": 22
+        },
+        {
+          "cat": "C",
+          "val": 15
+        }
+      ]
+    }
+  ],
+  "xField": "cat",
+  "yField": "val",
+  "title": {
+    "visible": true,
+    "text": "柱状图示例"
+  },
+  "axes": [
+    {
+      "orient": "bottom",
+      "type": "band"
+    },
+    {
+      "orient": "left",
+      "type": "linear"
+    }
+  ]
+}
