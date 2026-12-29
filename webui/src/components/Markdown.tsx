@@ -143,16 +143,38 @@ export function Markdown({ content, search, sessionId, documentPath }: {
     return { html: search?.trim() ? highlightHtml(sanitized, search) : sanitized, files };
   }, [content, search, linkable, documentPath]);
 
-  // Render vchart blocks after the sanitized HTML lands in the DOM. The
-  // dangerouslySetInnerHTML swap destroys previous chart canvases, so every
-  // pass disposes the tracked instances first; ResizeObserver keeps charts
-  // sized when the transcript reflows (collapse, workbench resize).
+  // Render vchart blocks after the sanitized HTML lands in the DOM.
+  //
+  // Flicker fix: during streaming, `html` changes on every text delta. The old
+  // code depended on `[html]`, causing a full teardown → rebuild cycle for every
+  // chart on each delta. Now we extract the vchart spec list via useMemo (stable
+  // reference when specs don't change) and depend on THAT instead. Charts are
+  // only rebuilt when their spec actually changes; surrounding text updates
+  // leave existing charts untouched.
+  const vchartSpecsKey = useMemo(() => {
+    // Parse html to find all vchart-block divs and their data-vchart attributes.
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    const blocks = doc.querySelectorAll('.vchart-block[data-vchart]');
+    const specs: string[] = [];
+    blocks.forEach(block => {
+      const raw = (block as HTMLElement).dataset.vchart;
+      if (raw) specs.push(raw);
+    });
+    // Join into a stable string key: same specs → same key → no effect re-run.
+    return specs.join('\0');
+  }, [html]);
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+
+    // Dispose all existing charts before rebuilding (DOM was swapped by
+    // dangerouslySetInnerHTML, so old canvases are gone).
     chartsRef.current.forEach(chart => chart.release());
     chartsRef.current = [];
     const observers: ResizeObserver[] = [];
+
     root.querySelectorAll<HTMLElement>('.vchart-block').forEach(block => {
       const canvas = block.querySelector<HTMLElement>('.vchart-canvas');
       const raw = block.dataset.vchart;
@@ -180,12 +202,13 @@ export function Markdown({ content, search, sessionId, documentPath }: {
         block.classList.add('vchart-invalid');
       }
     });
+
     return () => {
       observers.forEach(observer => observer.disconnect());
       chartsRef.current.forEach(chart => chart.release());
       chartsRef.current = [];
     };
-  }, [html]);
+  }, [vchartSpecsKey]);  // ← stable string key, not raw html or array ref
 
   function onClick(e: MouseEvent) {
     const link = (e.target as HTMLElement)?.closest<HTMLAnchorElement>('a[data-local-file]');
