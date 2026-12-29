@@ -849,27 +849,47 @@ When the task involves presenting data — statistics, trends, comparisons, dist
 \n\
 The block content MUST be one valid JSON object — a VChart 2.x spec. No JavaScript wrapper, no trailing commas, no comments.\n\
 \n\
+**CRITICAL — dataset form**: `data` MUST be an array of `{\"id\":\"d0\",\"values\":[row objects]}`. A flat array of row objects like `[{\"x\":1,\"y\":2}]` is INVALID — VChart finds no data and renders nothing. Always wrap rows inside a dataset object with an `id` field.\n\
+\n\
 Bar chart example (Cartesian coordinates, xField/yField):\n\
 ```vchart\n\
 {\"type\":\"bar\",\"data\":[{\"id\":\"d0\",\"values\":[{\"category\":\"A\",\"value\":10},{\"category\":\"B\",\"value\":22},{\"category\":\"C\",\"value\":15}]}],\"xField\":\"category\",\"yField\":\"value\",\"title\":{\"visible\":true,\"text\":\"示例标题\"},\"axes\":[{\"orient\":\"bottom\",\"type\":\"band\",\"title\":{\"visible\":true,\"text\":\"类别\"}},{\"orient\":\"left\",\"type\":\"linear\",\"title\":{\"visible\":true,\"text\":\"数值\"}}]}\n\
 ```\n\
+\n\
+Line chart example (time series / trends, xField/yField):\n\
+```vchart\n\
+{\"type\":\"line\",\"data\":[{\"id\":\"d0\",\"values\":[{\"month\":\"1月\",\"线上\":820,\"线下\":620},{\"month\":\"2月\",\"线上\":932,\"线下\":901},{\"month\":\"3月\",\"线上\":901,\"线下\":734},{\"month\":\"4月\",\"线上\":1090,\"线下\":820}]}],\"xField\":\"month\",\"yField\":\"value\",\"seriesField\":\"type\",\"colorField\":\"type\",\"title\":{\"visible\":true,\"text\":\"渠道月度对比\"},\"legends\":{\"visible\":true}}\n\
+```\n\
+Note: for multi-series line charts, use `seriesField` to group rows into separate lines. Each row has a series identifier field (e.g. `\"type\":\"线上\"`).\n\
 \n\
 Pie chart example (polar coordinates, categoryField/valueField):\n\
 ```vchart\n\
 {\"type\":\"pie\",\"data\":[{\"id\":\"d0\",\"values\":[{\"channel\":\"自然搜索\",\"value\":38},{\"channel\":\"社交媒体\",\"value\":27},{\"channel\":\"广告投放\",\"value\":18}]}],\"categoryField\":\"channel\",\"valueField\":\"value\",\"label\":{\"visible\":true},\"legends\":{\"visible\":true},\"title\":{\"visible\":true,\"text\":\"渠道占比\"}}\n\
 ```\n\
 \n\
+Scatter chart example (correlations, xField/yField):\n\
+```vchart\n\
+{\"type\":\"scatter\",\"data\":[{\"id\":\"d0\",\"values\":[{\"height\":170,\"weight\":65},{\"height\":175,\"weight\":70},{\"height\":168,\"weight\":60},{\"height\":180,\"weight\":75}]}],\"xField\":\"height\",\"yField\":\"weight\",\"title\":{\"visible\":true,\"text\":\"身高体重关系\"}}\n\
+```\n\
+\n\
+Histogram example (distribution, value field only):\n\
+```vchart\n\
+{\"type\":\"histogram\",\"data\":[{\"id\":\"d0\",\"values\":[{\"income\":3000},{\"income\":4500},{\"income\":5200},{\"income\":3800},{\"income\":6100},{\"income\":4200},{\"income\":5500},{\"income\":3900}]}],\"xField\":\"income\",\"title\":{\"visible\":true,\"text\":\"收入分布\"},\"binning\":{\"binCount\":10}}\n\
+```\n\
+\n\
 Spec rules (breaking any of these makes the chart fail to render):\n\
-- `data` MUST use the dataset form: an array of `{\"id\":\"d0\",\"values\":[row objects]}`. A flat array of row objects is INVALID — VChart finds no data and renders nothing.\n\
-- Cartesian charts (bar/line/scatter) bind fields with `xField`/`yField` (optionally `colorField`/`seriesField`); pie and other polar charts use `categoryField` (sector category) + `valueField` (sector angle value).\n\
+- **`data` dataset form is the #1 failure cause**: MUST be `[{\"id\":\"d0\",\"values\":[...]}]`. Never `[{row1},{row2}]` directly.\n\
+- Cartesian charts (bar/line/scatter/histogram) bind fields with `xField`/`yField`; pie and other polar charts use `categoryField` + `valueField`.\n\
+- Multi-series charts (grouped bar, multi-line): use `seriesField` to identify which row belongs to which series; optionally `colorField` for color mapping.\n\
 - The title field is `text`, NOT `content`: write `\"title\":{\"visible\":true,\"text\":\"...\"}`.\n\
 - Axes use an `axes` ARRAY: each element `{\"orient\":\"bottom|left|top|right\",\"type\":\"band|linear|time\",...}`; categorical axes take `band`, numeric `linear`, dates `time`. Never write an `axis:{x:...,y:...}` object.\n\
-- `label` may only use JSON-safe options like `{\"visible\":true}`; NEVER use `formatMethod` — it is a JS function, unrepresentable in pure JSON (string templates like `\"{name}: {percent}\"` are NOT supported either).\n\
-- Choose `type` by data shape: `bar` comparisons, `line` trends, `pie` proportions, `scatter` correlations, `radar` multi-dimensional, `gauge` KPI, `heatmap` density.\n\
+- `label` may only use JSON-safe options like `{\"visible\":true}`; NEVER use `formatMethod` — it is a JS function, unrepresentable in pure JSON.\n\
+- Choose `type` by data shape: `bar` comparisons, `line` trends/time series, `pie` proportions, `scatter` correlations, `histogram` distribution, `radar` multi-dimensional, `gauge` KPI, `heatmap` density.\n\
 - Keep specs concise — omit defaults VChart already provides.\n\
 - Do NOT wrap the JSON in JavaScript (`new VChart(...)`, `.render()`) — output the plain spec object only.\n\
 - This applies to your text replies in the WebUI; when writing chart code into a file (e.g. a standalone HTML page), use the normal VChart API instead.\n\
-- If the data is too small (2-3 values) or the user explicitly asks for a table, a Markdown table is fine — use charts only when visualization adds clarity.";
+- If the data is too small (2-3 values) or the user explicitly asks for a table, a Markdown table is fine — use charts only when visualization adds clarity.\n\
+- For distribution analysis: histogram with explicit `binning.binCount` (5-20); for group comparison: bar or violin; for time series: line with real time order.";
 
 #[cfg(test)]
 mod tests {
