@@ -86,6 +86,22 @@ Automation:
 - `list_skills` — list available skills
 - `use_skill` — invoke a user-defined skill
 
+### Data Visualization (VChart)
+
+The WebUI natively renders interactive charts from `vchart` code blocks in assistant messages. All 29 VChart 2.x chart types are supported:
+
+- **Cartesian**: bar, line, area, scatter, histogram, heatmap, boxPlot, waterfall, rangeColumn, rangeArea, mosaic
+- **Polar**: pie, rose, radar, gauge
+- **Hierarchical**: treemap, sunburst, circlePacking
+- **Flow**: sankey, funnel, correlation
+- **Special**: map, wordCloud, venn
+- **Progress**: circularProgress, linearProgress
+- **Generic**: common
+
+Charts are defined as pure JSON specs inside `` ```vchart `` fenced code blocks — no JavaScript required. The agent automatically selects the appropriate chart type based on data shape and analysis intent. See [VChart official docs](https://visactor.io/vchart) for spec details.
+
+Validation: `cd webui && npm run test:vchart-specs` verifies all 28 example specs parse correctly and conform to VChart 2.x rules.
+
 ### Grape Remote Workflows
 
 The TUI `/grape` entry is temporarily disabled pending cloud authorization deployment. For services that already support authorization, connect with `atomcode grape connect --server <https-url>`, then use native Grape tools to query projects, retrieve repository knowledge, hand off existing Issues and inspect remote results. No copied API key or separate MCP server is required. Grape service-side support must be deployed first. See [authorization and usage](docs/grape.md).

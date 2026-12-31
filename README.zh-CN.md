@@ -86,6 +86,22 @@ AtomCode 是一款住在你终端里的 AI 编码助手。用自然语言给它�
 - `list_skills` —— 查看可用技能
 - `use_skill` —— 调用用户自定义 skill
 
+### 数据可视化（VChart）
+
+WebUI 原生支持将助手消息中的 `vchart` 代码块渲染为交互式图表。支持全部 29 种 VChart 2.x 图表类型：
+
+- **笛卡尔坐标系**：bar、line、area、scatter、histogram、heatmap、boxPlot、waterfall、rangeColumn、rangeArea、mosaic
+- **极坐标系**：pie、rose、radar、gauge
+- **层级结构**：treemap、sunburst、circlePacking
+- **流向关系**：sankey、funnel、correlation
+- **特殊图表**：map、wordCloud、venn
+- **进度指示**：circularProgress、linearProgress
+- **通用**：common
+
+图表以纯 JSON spec 形式写在 `` ```vchart `` 围栏代码块中，无需 JavaScript。Agent 根据数据形态和分析意图自动选择合适的图表类型。详见 [VChart 官方文档](https://visactor.io/vchart)。
+
+校验：`cd webui && npm run test:vchart-specs` 验证全部 28 个示例 spec 可解析且符合 VChart 2.x 规范。
+
 ### 多模型支持
 
 支持任何实现了 OpenAI function calling 接口的模型：
